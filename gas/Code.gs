@@ -18,6 +18,7 @@ const CLOSE_HOURS = 24;           // 何時間前で締め切るか
 const FEW_LEFT = {4: 1, 8: 2};    // 定員ごとの「残りわずか（△）」の基準
 const TZ = 'Asia/Tokyo';
 const HOME_HEADER = 'お通いの教室';
+const FORM_URL = '';              // 受付メールに載せる予約ページのURL。空なら公開中の /exec のURLを自動で使う
 
 function doGet() {
   const t = HtmlService.createTemplateFromFile('index');
@@ -227,8 +228,15 @@ function submit(f) {
   }
 }
 
+// 受付メールに載せる予約ページのURL（空なら公開中のURLを自動で使う）
+function formUrl_() {
+  if (FORM_URL) return FORM_URL;
+  try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; }
+}
+
 function sendMail_(to, name, roomName, m, picks, replaced) {
   const lines = m.terms.map((t, i) => `■${t.name}\n` + (picks[i].length ? picks[i].map(id => '　' + m.slots[id].label + (m.slots[id].closed ? '（受講確定）' : '')).join('\n') : '　（受付終了）'));
+  const url = formUrl_();
   const body =
 `${name} 様
 
@@ -239,11 +247,15 @@ ${replaced ? '以前のお申し込み内容は取り消し、下記の内容に
 【受講日程】
 ${lines.join('\n')}
 
-※日程を変更したい場合は、同じお名前・メールアドレス・電話番号で
-　もう一度お申し込みください。前回のお申し込みは自動で取り消され、
-　新しい内容に置き換わります。
+※日程を変更したい場合は、下の予約ページから、今回と同じお名前・
+　メールアドレス・電話番号でもう一度お申し込みください。
+　今回の内容が表示されるので、変えたい枠だけ選び直せます。
+　前回のお申し込みは自動で取り消され、新しい内容に置き換わります。
 ※各時間枠は、開始時刻の${CLOSE_HOURS}時間前まで選択・変更できます。
-
+${url ? `
+▼日程の変更はこちらから
+${url}
+` : ''}
 東セミ 高校部`;
   MailApp.sendEmail({to: to, subject: `【東セミ】高校準備講座 お申し込み${replaced ? '変更' : ''}受付（${roomName}）`, body: body});
 }
