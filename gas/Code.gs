@@ -18,7 +18,7 @@ const CLOSE_HOURS = 24;           // 何時間前で締め切るか
 const FEW_LEFT = {4: 1, 8: 2};    // 定員ごとの「残りわずか（△）」の基準
 const TZ = 'Asia/Tokyo';
 const HOME_HEADER = 'お通いの教室';
-const FORM_URL = '';              // 受付メールに載せる予約ページのURL。空なら公開中の /exec のURLを自動で使う
+const FORM_URL = 'https://script.google.com/macros/s/AKfycbxOd1X6gMIIYPJzBCiciGgPhdk-i2pkf-mdJmq4XhXz1u0MiOXb1_pEs7oRscmx0BgH/exec';              // 受付メールに載せる予約ページのURL。空なら公開中の /exec のURLを自動で使う
 
 function doGet() {
   const t = HtmlService.createTemplateFromFile('index');
