@@ -19,6 +19,8 @@ const FEW_LEFT = {4: 1, 8: 2};    // 定員ごとの「残りわずか（△）�
 const TZ = 'Asia/Tokyo';
 const HOME_HEADER = 'お通いの教室';
 const FORM_URL = 'https://script.google.com/macros/s/AKfycbxOd1X6gMIIYPJzBCiciGgPhdk-i2pkf-mdJmq4XhXz1u0MiOXb1_pEs7oRscmx0BgH/exec';              // 受付メールに載せる予約ページのURL。空なら公開中の /exec のURLを自動で使う
+const FROM_NAME = 'Tosemi本部';           // 受付メールの送信者名
+const FROM_ADDRESS = 'iseonly01@tosemi.jp'; // 受付メールの送信元（公開アカウントの Gmail に「別のアドレスから送信」で登録が必要）
 
 function doGet() {
   const t = HtmlService.createTemplateFromFile('index');
@@ -257,7 +259,16 @@ ${url ? `
 ${url}
 ` : ''}
 東セミ 高校部`;
-  MailApp.sendEmail({to: to, subject: `【東セミ】高校準備講座 お申し込み${replaced ? '変更' : ''}受付（${roomName}）`, body: body});
+  const subject = `【東セミ】高校準備講座 お申し込み${replaced ? '変更' : ''}受付（${roomName}）`;
+  // 公開しているアカウントの Gmail に FROM_ADDRESS が「別のアドレスから送信」として登録されていれば、
+  // そのアドレスから送る。登録がなければ公開アカウントから送り、返信先だけ FROM_ADDRESS にする。
+  let aliases = [];
+  try { aliases = GmailApp.getAliases(); } catch (e) { console.error(e); }
+  if (FROM_ADDRESS && aliases.indexOf(FROM_ADDRESS) >= 0) {
+    GmailApp.sendEmail(to, subject, body, {from: FROM_ADDRESS, name: FROM_NAME, replyTo: FROM_ADDRESS});
+  } else {
+    MailApp.sendEmail({to: to, subject: subject, body: body, name: FROM_NAME, replyTo: FROM_ADDRESS || undefined});
+  }
 }
 
 /* ---------- 教室ごとのブース表 ---------- */
